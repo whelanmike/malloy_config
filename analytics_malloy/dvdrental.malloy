@@ -1,0 +1,94 @@
+// Enter Malloy here
+source: actor is pg_malloy.table("public.actor") extend {
+  primary_key: actor_id
+}
+
+source: film is pg_malloy.table("public.film") extend {
+  primary_key: film_id
+}
+
+source: film_actor is pg_malloy.table("public.film_actor")
+
+source: category is pg_malloy.table("public.category") extend {
+  primary_key: category_id
+}
+
+source: film_category is pg_malloy.table("public.film_category")
+
+source: language is pg_malloy.table("public.language") extend {
+  primary_key: language_id
+}
+
+source: inventory is pg_malloy.table("public.inventory") extend {
+  primary_key: inventory_id
+}
+
+source: rental is pg_malloy.table("public.rental") extend {
+  primary_key: rental_id
+}
+
+source: payment is pg_malloy.table("public.payment") extend {
+  primary_key: payment_id
+}
+
+source: customer is pg_malloy.table("public.customer") extend {
+  primary_key: customer_id
+}
+
+source: store is pg_malloy.table("public.store") extend {
+  primary_key: store_id
+}
+
+source: staff is pg_malloy.table("public.staff") extend {
+  primary_key: staff_id
+}
+
+source: address is pg_malloy.table("public.address") extend {
+  primary_key: address_id
+}
+
+source: city is pg_malloy.table("public.city") extend {
+  primary_key: city_id
+}
+
+source: country is pg_malloy.table("public.country") extend {
+  primary_key: country_id
+}
+
+# film → language
+source: film_language is film extend {
+  join_one: language on language.language_id = language_id
+  dimension: language_name is language.name
+}
+
+# customer → store, address
+source: customer_details is customer extend {
+  join_one: address  on address.address_id = address_id
+  join_one: city     on city.city_id       = address.city_id
+--   join_one: store    on store.store_id = store_id
+  dimension: 
+        city_name    is city.city
+        address_1    is address.address
+        address_2    is address.address2
+        district     is address.district
+        post_code    is address.postal_code
+        phone_number is address.phone
+    measure:
+        address_count is count(address.address_id)
+}
+
+run: actor -> {
+    group_by: first_name
+    -- aggregate: cnt
+    -- order_by: cnt desc
+    limit: 30
+}
+
+
+run: customer_details -> {
+    aggregate: address_count
+    group_by: customer_id
+    order_by: address_count desc 
+    having: address_count > 0
+}
+

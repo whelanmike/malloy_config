@@ -1,0 +1,27 @@
+{
+  "projects": [
+    {
+      "name": "dvd-store",
+      "connections": [
+        {
+          "name": "pg_malloy",
+          "type": "postgres",
+          "postgresConnection": {
+            "host": "localhost",
+            "port": 5432,
+            "databaseName": "dvdrental",
+            "userName": "malloy",
+            "password": "rule_breaker"
+          }
+        }
+      ],
+      "packages": [
+        {
+          "name": "dvdrental-analytics",
+          "location": "./analytics_malloy"
+        }
+      ]
+    }
+  ]
+}
+
